@@ -151,3 +151,54 @@ body main {
   max-width: 620px;
   padding-bottom: max(42px, env(safe-area-inset-bottom));
 }
+.board-launch {
+  margin: 0 0 16px;
+}
+.board-launch-link {
+  display: grid;
+  gap: 6px;
+  background: linear-gradient(160deg, #166554, #1d7a63);
+  color: #f3faf6;
+  text-decoration: none;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 10px 26px rgb(22 101 84 / 22%);
+}
+.board-launch-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: rgb(255 255 255 / 18%);
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.board-launch-title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.board-launch-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #dcefe7;
+}
+.board-launch-cta {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.board-launch-link:focus-visible {
+  outline: 3px solid #bc7223;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .board-launch-link {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  .board-launch-title {
+    font-size: 19px;
+  }
+}

@@ -76,3 +76,31 @@ npm run build
 ## 工作台使用
 
 移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+
+## 复壮工程 · 现场领料板（手机）
+
+复壮工程在通用方案台账之外，新增按复壮措施展示额度的手机领料板，入口有三处：
+
+- 手机移动台 `/desk/index.html` 顶部「复壮工程 · 现场领料板」卡片；
+- 独立手机页 `/material-board`（移动优先，可直接在手机浏览器打开）；
+- 桌面工作台 `/restore` 的「现场领料板 · 按措施额度（手机）」页签。
+
+领料板按措施列出**本周额度、本周可领、装车量（仓门实际放行）、树下施用、余料待退 / 已退回**，
+并单列「余料交回（凭养护记录）」「本周用料补排」「下一组能不能取袋」与凭证时间线。
+领域逻辑集中在 `frontend/src/business/material-board.ts`（持久化键
+`ancient-tree-patrol:material-board:v1`，可用 `resetMaterialBoard()` 恢复剧情初始数据），
+界面在 `frontend/src/components/MaterialBoardPanel.vue`，场景测试见
+`frontend/src/__tests__/material-board.test.ts` 与 `material-board.ui.test.ts`。
+
+M7 唯一一袋的处置规则（测试即验收剧本）：
+
+1. 申请号（`SQ…`）只登记需求，**不锁库存**；只拿申请号离开现场后，下一组（甲组周预留）仍可扫袋。
+2. 手机签收（`QS…`）先进入延迟回传队列（`pending`），不改动袋状态、不扣库存；回传 `syncReceipts()` 时才与仓门放行对账。
+3. **仓门扫描袋码 `scanGateRelease()` 是唯一权威放行**：同一袋码最多放行一次，重复扫描返回 `BAG_ALREADY_RELEASED`，两组不可能都领走 M7。
+4. 库管可 `decideEmergency({ decision: '拆预留' })` 把甲组未装车周预留改配给乙组补救单（甲组进入补排），
+   或 `decideEmergency({ decision: '守份额' })` 守住甲组份额（乙组进入补排）。
+5. 放行数量经 `recordTreeApplication()` 落到树下施用，余料经 `returnLeftover()` **必须关联养护记录**
+   （可 `createMaintainRecord()` 直接生成）交回，看板对账校验「放行 = 施用 + 退回 + 待退 + 待施用」与袋码唯一性。
+
+一键复现核心剧情：`resetMaterialBoard()` 后调用 `runM7RaceScenario()`
+（乙申请→乙延迟签收→甲扫同一袋→回传冲突），返回报告中 `doubleIssued` 恒为 `false`。

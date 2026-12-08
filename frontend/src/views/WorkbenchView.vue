@@ -5,7 +5,7 @@
         <h2>{{ meta.name }}</h2>
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
-      <div class="page-actions">
+      <div v-if="tab === 'ledger'" class="page-actions">
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
@@ -15,6 +15,30 @@
       </div>
     </header>
 
+    <nav v-if="meta.key === 'restore'" class="restore-tabs" data-testid="restore-tabs">
+      <button
+        type="button"
+        class="restore-tab"
+        :class="{ active: tab === 'ledger' }"
+        data-testid="tab-restore-ledger"
+        @click="tab = 'ledger'"
+      >
+        复壮方案台账
+      </button>
+      <button
+        type="button"
+        class="restore-tab"
+        :class="{ active: tab === 'board' }"
+        data-testid="tab-restore-board"
+        @click="tab = 'board'"
+      >
+        现场领料板 · 按措施额度（手机）
+      </button>
+    </nav>
+
+    <MaterialBoardPanel v-if="meta.key === 'restore' && tab === 'board'" />
+
+    <template v-else>
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -90,8 +114,35 @@
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
+    </template>
   </section>
 </template>
+
+<style scoped>
+.restore-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 16px;
+  flex-wrap: wrap;
+}
+.restore-tab {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--border, #cfdbd5);
+  background: #fff;
+  color: #344e40;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.restore-tab.active {
+  background: #175849;
+  border-color: #175849;
+  color: #fff;
+}
+</style>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
@@ -103,10 +154,12 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import MaterialBoardPanel from '@/components/MaterialBoardPanel.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+const tab = ref<'ledger' | 'board'>('ledger')
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
